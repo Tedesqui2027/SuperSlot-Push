@@ -7,14 +7,14 @@
     
     <meta property="og:title" content="𝐆𝐀𝐍𝐇𝐄 𝐌𝐔𝐈𝐓𝐎 𝐃𝐈𝐍𝐇𝐄𝐈𝐑𝐎 𝐇𝐎𝐉𝐄!!!">
     <meta property="og:description" content="𝗝𝗢𝗚𝗨𝗘 𝗘 𝗚𝗔𝗡𝗛𝗘 𝗔𝗚𝗢𝗥𝗔!!! 💰💰💰🤑">
-    <meta property="og:image" content="https://super-slot-two.vercel.app/imagem-share.jpg">
+    <meta property="og:image" content="https://super-slot-2027.vercel.app/imagem-share.jpg">
     <meta property="og:url" content="https://tedesqui.github.io/SuperSlot/">
     <meta property="og:type" content="website">
 
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="𝐆𝐀𝐍𝐇𝐄 𝐌𝐔𝐈𝐓𝐎 𝐃𝐈𝐍𝐇𝐄𝐈𝐑𝐎 𝐇𝐎𝐉𝐄!!!">
     <meta name="twitter:description" content="𝗝𝗢𝗚𝗨𝗘 𝗘 𝗚𝗔𝗡𝗛𝗘 𝗔𝗚𝗢𝗥𝗔!!! 💰💰💰🤑">
-    <meta name="twitter:image" content="https://super-slot-two.vercel.app/imagem-share.jpg">
+    <meta name="twitter:image" content="https://super-slot-2027.vercel.app/imagem-share.jpg">
 
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-702Q7N6K9F"></script>
     <script>
@@ -35,14 +35,12 @@
             title: "Deseja receber notificações?",
             subtitle: "Ative os avisos para acompanhar atualizações e novidades.",
             btnAllow: "Permitir notificações",
-            btnPlay: "Continuar para o jogo",
             btnLoading: "Ativando...",
             btnSkip: "Agora não"
         } : {
             title: "Would you like to receive notifications?",
             subtitle: "Enable alerts to stay updated with the latest news.",
             btnAllow: "Allow notifications",
-            btnPlay: "Continue to game",
             btnLoading: "Enabling...",
             btnSkip: "Not now"
         };
@@ -72,7 +70,18 @@
         function pedirManualmente() {
             const btn = document.getElementById("ui-allow");
 
-            if ("Notification" in window && Notification.permission !== "default") {
+            if (!("Notification" in window)) {
+                alert(isPT
+                    ? "Abra este link diretamente no navegador Chrome (ou adicione à Tela de Início no iPhone) para ativar as notificações."
+                    : "Open this link directly in Chrome (or Add to Home Screen on iPhone) to enable notifications.");
+                irParaJogo();
+                return;
+            }
+
+            if (Notification.permission === "denied") {
+                alert(isPT
+                    ? "Notificações bloqueadas neste navegador (ou aba anônima ativa). Use uma aba normal."
+                    : "Notifications blocked in this browser (or Incognito mode active). Use a normal tab.");
                 irParaJogo();
                 return;
             }
@@ -208,13 +217,8 @@
         document.documentElement.lang = isPT ? "pt-BR" : "en";
         document.getElementById("ui-title").textContent = TEXTOS.title;
         document.getElementById("ui-subtitle").textContent = TEXTOS.subtitle;
+        document.getElementById("ui-allow").textContent = TEXTOS.btnAllow;
         document.getElementById("ui-skip").textContent = TEXTOS.btnSkip;
-
-        if (!("Notification" in window) || Notification.permission !== "default") {
-            document.getElementById("ui-allow").textContent = TEXTOS.btnPlay;
-        } else {
-            document.getElementById("ui-allow").textContent = TEXTOS.btnAllow;
-        }
     </script>
 
 </body>
