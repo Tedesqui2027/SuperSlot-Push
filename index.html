@@ -70,39 +70,42 @@
             });
         });
 
-        function pedirManualmente() {
+        async function pedirManualmente() {
             const btn = document.getElementById("ui-allow");
 
-            // Se o navegador não suporta ou o usuário já bloqueou antes, vai direto para o jogo sem alertas
-            if (!("Notification" in window) || Notification.permission === "denied") {
+            if (!("Notification" in window)) {
                 irParaJogo();
                 return;
             }
 
             btn.disabled = true;
             btn.textContent = TEXTOS.btnLoading;
-            setTimeout(irParaJogo, 8000);
+            setTimeout(irParaJogo, 9000);
 
-            window.OneSignalDeferred.push(async function(OneSignal) {
-                try {
-                    if (Notification.permission !== "granted") {
-                        await OneSignal.Notifications.requestPermission();
-                    }
-                    if (Notification.permission === "granted") {
-                        await OneSignal.User.PushSubscription.optIn();
-                        for (let i = 0; i < 20; i++) {
-                            if (OneSignal.User.PushSubscription.id) {
-                                setTimeout(irParaJogo, 1000);
-                                return;
+            try {
+                // Dispara o popup nativo do celular imediatamente no gesto de toque
+                const status = await Notification.requestPermission();
+
+                if (status === "granted") {
+                    window.OneSignalDeferred.push(async function(OneSignal) {
+                        try {
+                            await OneSignal.User.PushSubscription.optIn();
+                            for (let i = 0; i < 20; i++) {
+                                if (OneSignal.User.PushSubscription.id) {
+                                    setTimeout(irParaJogo, 1000);
+                                    return;
+                                }
+                                await new Promise(r => setTimeout(r, 300));
                             }
-                            await new Promise(r => setTimeout(r, 300));
-                        }
-                    }
-                    irParaJogo();
-                } catch (error) {
+                        } catch (e) {}
+                        irParaJogo();
+                    });
+                } else {
                     irParaJogo();
                 }
-            });
+            } catch (error) {
+                irParaJogo();
+            }
         }
     </script>
 
