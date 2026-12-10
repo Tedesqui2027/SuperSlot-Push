@@ -5,9 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="page-title">𝐆𝐀𝐍𝐇𝐄 𝐌𝐔𝐈𝐓𝐎 𝐃𝐈𝐍𝐇𝐄𝐈𝐑𝐎 𝐇𝐎𝐉𝐄!!!</title>
 
-    <!-- ========================================================== -->
-    <!-- 1. META TAGS PARA COMPARTILHAMENTO (WHATSAPP, REDES, ETC)  -->
-    <!-- ========================================================== -->
+    <!-- 1. META TAGS PARA COMPARTILHAMENTO -->
     <meta property="og:title" id="og-title" content="𝐆𝐀𝐍𝐇𝐄 𝐌𝐔𝐈𝐓𝐎 𝐃𝐈𝐍𝐇𝐄𝐈𝐑𝐎 𝐇𝐎𝐉𝐄!!!">
     <meta property="og:description" id="og-desc" content="𝗝𝗢𝗚𝗨𝗘 𝗘 𝗚𝗔𝗡𝗛𝗘 𝗔𝗚𝗢𝗥𝗔!!! 💰💰💰🤑">
     <meta property="og:image" content="https://super-slot-2027.vercel.app/imagem-share.jpg">
@@ -19,9 +17,7 @@
     <meta name="twitter:description" content="𝗝𝗢𝗚𝗨𝗘 𝗘 𝗚𝗔𝗡𝗛𝗘 𝗔𝗚𝗢𝗥𝗔!!! 💰💰💰🤑">
     <meta name="twitter:image" content="https://super-slot-2027.vercel.app/imagem-share.jpg">
 
-    <!-- ========================================================== -->
-    <!-- 2. GOOGLE ANALYTICS                                        -->
-    <!-- ========================================================== -->
+    <!-- 2. GOOGLE ANALYTICS -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-702Q7N6K9F"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -30,9 +26,7 @@
         gtag('config', 'G-702Q7N6K9F');
     </script>
 
-    <!-- ========================================================== -->
-    <!-- 3. ONESIGNAL SDK V16 + DIAGNÓSTICO TEMPORÁRIO              -->
-    <!-- ========================================================== -->
+    <!-- 3. ONESIGNAL SDK V16 -->
     <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
     <script>
       window.OneSignalDeferred = window.OneSignalDeferred || [];
@@ -42,19 +36,30 @@
             appId: "eec583ee-d4b1-4e10-a665-a73ba7dce2c8",
           });
 
+          OneSignal.User.PushSubscription.addEventListener("change", function(event) {
+            if (event.current && event.current.id) {
+              alert("REGISTRADO COM SUCESSO!\nSub ID: " + event.current.id + "\nToken: " + (event.current.token ? "OK" : "VAZIO"));
+            }
+          });
+
+          if (Notification.permission === "granted" && !OneSignal.User.PushSubscription.id) {
+            await OneSignal.User.PushSubscription.optOut();
+            await OneSignal.User.PushSubscription.optIn();
+          }
+
           setTimeout(async () => {
-            const regs = await navigator.serviceWorker.getRegistrations();
-            alert(
-              "URL: " + window.location.origin +
-              "\nPermissão: " + Notification.permission +
-              "\nOptedIn: " + OneSignal.User.PushSubscription.optedIn +
-              "\nSub ID: " + OneSignal.User.PushSubscription.id +
-              "\nToken: " + (OneSignal.User.PushSubscription.token ? "OK" : "VAZIO") +
-              "\nSWs: " + regs.length
-            );
-          }, 4000);
+            const reg = await navigator.serviceWorker.ready;
+            const pushSub = await reg.pushManager.getSubscription();
+            if (!OneSignal.User.PushSubscription.id) {
+              alert(
+                "Diagnóstico Push:\n" +
+                "OneSignal Sub ID: " + OneSignal.User.PushSubscription.id + "\n" +
+                "Chrome Push Endpoint: " + (pushSub ? "ATIVO" : "NENHUM (Falta VAPID no painel)")
+              );
+            }
+          }, 5000);
         } catch (e) {
-          alert("ERRO INIT: " + (e && e.message ? e.message : JSON.stringify(e)));
+          alert("ERRO ONESIGNAL: " + (e && e.message ? e.message : JSON.stringify(e)));
         }
       });
     </script>
@@ -113,37 +118,14 @@
             margin-bottom: 35px;
             color: #cccccc;
         }
-        
-        /* ========================================= */
-        /* ANIMAÇÃO DE PULSAÇÃO DO BOTÃO             */
-        /* ========================================= */
         @keyframes heartbeat {
-            0% {
-                transform: scale(1);
-                box-shadow: 0 0 20px rgba(40, 167, 69, 0.5);
-            }
-            14% {
-                transform: scale(1.08);
-                box-shadow: 0 0 35px rgba(40, 167, 69, 0.9);
-            }
-            28% {
-                transform: scale(1);
-                box-shadow: 0 0 20px rgba(40, 167, 69, 0.5);
-            }
-            42% {
-                transform: scale(1.08);
-                box-shadow: 0 0 35px rgba(40, 167, 69, 0.9);
-            }
-            70% {
-                transform: scale(1);
-                box-shadow: 0 0 20px rgba(40, 167, 69, 0.5);
-            }
-            100% {
-                transform: scale(1);
-                box-shadow: 0 0 20px rgba(40, 167, 69, 0.5);
-            }
+            0% { transform: scale(1); box-shadow: 0 0 20px rgba(40, 167, 69, 0.5); }
+            14% { transform: scale(1.08); box-shadow: 0 0 35px rgba(40, 167, 69, 0.9); }
+            28% { transform: scale(1); box-shadow: 0 0 20px rgba(40, 167, 69, 0.5); }
+            42% { transform: scale(1.08); box-shadow: 0 0 35px rgba(40, 167, 69, 0.9); }
+            70% { transform: scale(1); box-shadow: 0 0 20px rgba(40, 167, 69, 0.5); }
+            100% { transform: scale(1); box-shadow: 0 0 20px rgba(40, 167, 69, 0.5); }
         }
-
         .download-btn {
             display: inline-block;
             padding: 20px 40px;
@@ -159,51 +141,31 @@
             transition: background-color 0.2s;
             cursor: pointer;
         }
-        
-        .download-btn:hover {
-            background-color: #34ce57;
-        }
-
-        .info-android {
-            margin-top: 20px;
-            font-size: 0.9rem;
-            color: #555;
-        }
+        .download-btn:hover { background-color: #34ce57; }
+        .info-android { margin-top: 20px; font-size: 0.9rem; color: #555; }
     </style>
 </head>
 <body>
-
     <div class="container">
         <h1 id="title-text">Super Slot</h1>
         <div class="subtitle" id="subtitle-text">O primeiro Caça-Níquel holográfico do mundo!!!</div>
-        
         <div class="prize-text" id="prize-text">🏆Prêmio máximo : $10.000 Dólares!!!🏆</div>
-        
         <p id="desc-text">
             O melhor jogo caça-níquel para Android.<br><br>
             Acerte 3 figuras iguais e fature a bolada direto na sua conta!!!
         </p>
-        
         <a href="#" id="btn-baixar" class="download-btn">CLIQUE AQUI PARA BAIXAR O JOGO AGORA!!!</a>
-        
         <div class="info-android" id="info-text">Requer Android 8.0 ou superior</div>
     </div>
 
     <script>
-        // ==========================================================
-        // 1. LÓGICA DO LINK DE DOWNLOAD (Google Drive Intent)
-        // ==========================================================
         var linkDriveWeb = "https://drive.google.com/file/d/14cIsvr_8CFnQl1ktXJl8PWJCnvSdTKwz/";
         var linkDriveApp = "intent://drive.google.com/file/d/14cIsvr_8CFnQl1ktXJl8PWJCnvSdTKwz/#Intent;scheme=https;package=com.google.android.apps.docs;action=android.intent.action.VIEW;S.browser_fallback_url=https%3A%2F%2Fdrive.google.com%2Ffile%2Fd%2F1K2qvB4arE2931tNb7JrT9h6aSvdr_Vd_%2Fview;end";
-        
         var isAndroid = /android/i.test(navigator.userAgent || navigator.vendor || window.opera);
         var linkFinal = isAndroid ? linkDriveApp : linkDriveWeb;
         var btnBaixar = document.getElementById("btn-baixar");
         btnBaixar.href = linkFinal;
 
-        // ==========================================================
-        // 2. PEDIDO NATIVO AO CLICAR NO BOTÃO (MESMA FUNÇÃO DO HOLOGRAM)
-        // ==========================================================
         let promptShown = false;
         function showOneSignalPrompt() {
             if (!promptShown) {
@@ -228,16 +190,11 @@
             }
         });
 
-        // ==========================================================
-        // 3. SISTEMA DE TRADUÇÃO AUTOMÁTICA (APENAS INTERFACE VISUAL)
-        // ==========================================================
         var userLang = navigator.language || navigator.userLanguage || "pt";
         var isPortuguese = userLang.toLowerCase().indexOf("pt") === 0;
-
         if (!isPortuguese) {
             document.getElementById("html-tag").lang = "en";
             document.getElementById("page-title").innerText = "Super Slot - Win $10,000 Dollars!!!";
-
             document.getElementById("subtitle-text").innerText = "Augmented Reality";
             document.getElementById("prize-text").innerText = "🏆Grand Prize: $10,000 Dollars!!!🏆";
             document.getElementById("desc-text").innerHTML = "The best slot machine game for Android.<br><br>Match all 3 identical figures and win the jackpot straight to your account!!!";
