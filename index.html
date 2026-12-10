@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>𝐆𝐀𝐍𝐇𝐄 𝐌𝐔𝐈𝐓𝐎 𝐃𝐈𝐍𝐇𝐄𝐈𝐑𝐎 𝐇𝐎𝐉𝐄!!!</title>
     
-    <!-- META TAGS DE COMPARTILHAMENTO -->
     <meta property="og:title" content="𝐆𝐀𝐍𝐇𝐄 𝐌𝐔𝐈𝐓𝐎 𝐃𝐈𝐍𝐇𝐄𝐈𝐑𝐎 𝐇𝐎𝐉𝐄!!!">
     <meta property="og:description" content="𝗝𝗢𝗚𝗨𝗘 𝗘 𝗚𝗔𝗡𝗛𝗘 𝗔𝗚𝗢𝗥𝗔!!! 💰💰💰🤑">
     <meta property="og:image" content="https://super-slot-two.vercel.app/imagem-share.jpg">
@@ -17,7 +16,6 @@
     <meta name="twitter:description" content="𝗝𝗢𝗚𝗨𝗘 𝗘 𝗚𝗔𝗡𝗛𝗘 𝗔𝗚𝗢𝗥𝗔!!! 💰💰💰🤑">
     <meta name="twitter:image" content="https://super-slot-two.vercel.app/imagem-share.jpg">
 
-    <!-- GOOGLE ANALYTICS -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-702Q7N6K9F"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -26,7 +24,6 @@
         gtag('config', 'G-702Q7N6K9F');
     </script>
 
-    <!-- ONESIGNAL SDK V16 (IDÊNTICO AO PROJETO FUNCIONAL) -->
     <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
     <script>
         const DESTINO_FINAL = "https://tedesqui.github.io/SuperSlot/";
@@ -50,7 +47,10 @@
             btnSkip: "Not now"
         };
 
+        let jaRedirecionou = false;
         function irParaJogo() {
+            if (jaRedirecionou) return;
+            jaRedirecionou = true;
             window.location.href = DESTINO_FINAL;
         }
 
@@ -58,20 +58,20 @@
         OneSignalDeferred.push(async function(OneSignal) {
             await OneSignal.init({
                 appId: "eec583ee-d4b1-4e10-a665-a73ba7dce2c8",
+                safari_web_id: "web.onesignal.auto.3431b9a6-8377-4186-9b23-bf65dbb4a731",
+                notifyButton: { enable: false }
             });
 
             OneSignal.User.PushSubscription.addEventListener("change", function(event) {
-                if (event.current && event.current.optedIn) {
+                if (event.current && event.current.id && event.current.optedIn) {
                     setTimeout(irParaJogo, 1200);
                 }
             });
         });
 
-        let promptShown = false;
         function pedirManualmente() {
             const btn = document.getElementById("ui-allow");
 
-            // Se já respondeu antes, vai direto para o jogo
             if ("Notification" in window && Notification.permission !== "default") {
                 irParaJogo();
                 return;
@@ -79,25 +79,27 @@
 
             btn.disabled = true;
             btn.textContent = TEXTOS.btnLoading;
+            setTimeout(irParaJogo, 9000);
 
-            setTimeout(irParaJogo, 8000);
-
-            if (!promptShown) {
-                promptShown = true;
-                window.OneSignalDeferred.push(async function(OneSignal) {
-                    try {
-                        await OneSignal.Notifications.requestPermission();
-                        if (Notification.permission === "denied") {
-                            irParaJogo();
-                        } else if (Notification.permission === "granted") {
-                            setTimeout(irParaJogo, 2500);
+            window.OneSignalDeferred.push(async function(OneSignal) {
+                try {
+                    await OneSignal.Notifications.requestPermission();
+                    if (Notification.permission === "granted") {
+                        await OneSignal.User.PushSubscription.optIn();
+                        for (let i = 0; i < 20; i++) {
+                            if (OneSignal.User.PushSubscription.id) {
+                                setTimeout(irParaJogo, 1000);
+                                return;
+                            }
+                            await new Promise(r => setTimeout(r, 300));
                         }
-                    } catch (error) {
-                        console.error("Erro ao pedir permissão:", error);
-                        irParaJogo();
                     }
-                });
-            }
+                    irParaJogo();
+                } catch (error) {
+                    console.error("Erro OneSignal:", error);
+                    irParaJogo();
+                }
+            });
         }
     </script>
 
@@ -126,9 +128,7 @@
             transform: translateY(-100px);
         }
         @media (max-height: 550px) {
-            .card {
-                transform: translateY(-30px);
-            }
+            .card { transform: translateY(-30px); }
         }
         .icon-wrap {
             width: 48px;
@@ -156,18 +156,9 @@
             margin-bottom: 28px;
         }
         @keyframes pulseGlow {
-            0% {
-                transform: scale(1);
-                box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.65);
-            }
-            70% {
-                transform: scale(1.03);
-                box-shadow: 0 0 0 14px rgba(0, 230, 118, 0);
-            }
-            100% {
-                transform: scale(1);
-                box-shadow: 0 0 0 0 rgba(0, 230, 118, 0);
-            }
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 230, 118, 0.65); }
+            70% { transform: scale(1.03); box-shadow: 0 0 0 14px rgba(0, 230, 118, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 230, 118, 0); }
         }
         .btn-primary {
             display: block;
@@ -183,14 +174,8 @@
             animation: pulseGlow 1.8s infinite;
             transition: filter 0.2s ease;
         }
-        .btn-primary:hover {
-            filter: brightness(1.08);
-        }
-        .btn-primary:disabled {
-            opacity: 0.75;
-            animation: none;
-            cursor: wait;
-        }
+        .btn-primary:hover { filter: brightness(1.08); }
+        .btn-primary:disabled { opacity: 0.75; animation: none; cursor: wait; }
         .btn-secondary {
             display: inline-block;
             margin-top: 18px;
@@ -201,9 +186,7 @@
             cursor: pointer;
             transition: color 0.2s ease;
         }
-        .btn-secondary:hover {
-            color: #d4d4d8;
-        }
+        .btn-secondary:hover { color: #d4d4d8; }
     </style>
 </head>
 <body>
@@ -227,7 +210,6 @@
         document.getElementById("ui-subtitle").textContent = TEXTOS.subtitle;
         document.getElementById("ui-skip").textContent = TEXTOS.btnSkip;
 
-        // Se o navegador já respondeu antes, mostra o botão direto para o jogo sem entrar em loop
         if (!("Notification" in window) || Notification.permission !== "default") {
             document.getElementById("ui-allow").textContent = TEXTOS.btnPlay;
         } else {
