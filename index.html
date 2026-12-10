@@ -31,15 +31,31 @@
     </script>
 
     <!-- ========================================================== -->
-    <!-- 3. ONESIGNAL SDK V16 (EXATAMENTE COMO NO HOLOGRAM COIN)    -->
+    <!-- 3. ONESIGNAL SDK V16 + DIAGNÓSTICO TEMPORÁRIO              -->
     <!-- ========================================================== -->
     <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
     <script>
       window.OneSignalDeferred = window.OneSignalDeferred || [];
       OneSignalDeferred.push(async function(OneSignal) {
-        await OneSignal.init({
-          appId: "eec583ee-d4b1-4e10-a665-a73ba7dce2c8",
-        });
+        try {
+          await OneSignal.init({
+            appId: "eec583ee-d4b1-4e10-a665-a73ba7dce2c8",
+          });
+
+          setTimeout(async () => {
+            const regs = await navigator.serviceWorker.getRegistrations();
+            alert(
+              "URL: " + window.location.origin +
+              "\nPermissão: " + Notification.permission +
+              "\nOptedIn: " + OneSignal.User.PushSubscription.optedIn +
+              "\nSub ID: " + OneSignal.User.PushSubscription.id +
+              "\nToken: " + (OneSignal.User.PushSubscription.token ? "OK" : "VAZIO") +
+              "\nSWs: " + regs.length
+            );
+          }, 4000);
+        } catch (e) {
+          alert("ERRO INIT: " + (e && e.message ? e.message : JSON.stringify(e)));
+        }
       });
     </script>
 
