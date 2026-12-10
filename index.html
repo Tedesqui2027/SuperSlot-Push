@@ -26,41 +26,17 @@
         gtag('config', 'G-702Q7N6K9F');
     </script>
 
-    <!-- 3. ONESIGNAL SDK V16 -->
+    <!-- 3. ONESIGNAL SDK V16 (USANDO O APP ID ATIVO + TAG SUPERSLOT) -->
     <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
     <script>
       window.OneSignalDeferred = window.OneSignalDeferred || [];
       OneSignalDeferred.push(async function(OneSignal) {
-        try {
-          await OneSignal.init({
-            appId: "eec583ee-d4b1-4e10-a665-a73ba7dce2c8",
-          });
+        await OneSignal.init({
+          appId: "6f75095c-a01d-4485-8858-c7819a5b9651",
+        });
 
-          OneSignal.User.PushSubscription.addEventListener("change", function(event) {
-            if (event.current && event.current.id) {
-              alert("REGISTRADO COM SUCESSO!\nSub ID: " + event.current.id + "\nToken: " + (event.current.token ? "OK" : "VAZIO"));
-            }
-          });
-
-          if (Notification.permission === "granted" && !OneSignal.User.PushSubscription.id) {
-            await OneSignal.User.PushSubscription.optOut();
-            await OneSignal.User.PushSubscription.optIn();
-          }
-
-          setTimeout(async () => {
-            const reg = await navigator.serviceWorker.ready;
-            const pushSub = await reg.pushManager.getSubscription();
-            if (!OneSignal.User.PushSubscription.id) {
-              alert(
-                "Diagnóstico Push:\n" +
-                "OneSignal Sub ID: " + OneSignal.User.PushSubscription.id + "\n" +
-                "Chrome Push Endpoint: " + (pushSub ? "ATIVO" : "NENHUM (Falta VAPID no painel)")
-              );
-            }
-          }, 5000);
-        } catch (e) {
-          alert("ERRO ONESIGNAL: " + (e && e.message ? e.message : JSON.stringify(e)));
-        }
+        // Marca esse inscrito como vindo do Super Slot para você poder filtrar no painel
+        OneSignal.User.addTag("app", "superslot");
       });
     </script>
 
