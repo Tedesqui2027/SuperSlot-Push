@@ -5,9 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>𝐆𝐀𝐍𝐇𝐄 𝐌𝐔𝐈𝐓𝐎 𝐃𝐈𝐍𝐇𝐄𝐈𝐑𝐎 𝐇𝐎𝐉𝐄!!!</title>
     
-    <!-- ========================================================== -->
-    <!-- 1. META TAGS PARA COMPARTILHAMENTO (WHATSAPP, REDES, ETC)  -->
-    <!-- ========================================================== -->
+    <!-- META TAGS DE COMPARTILHAMENTO -->
     <meta property="og:title" content="𝐆𝐀𝐍𝐇𝐄 𝐌𝐔𝐈𝐓𝐎 𝐃𝐈𝐍𝐇𝐄𝐈𝐑𝐎 𝐇𝐎𝐉𝐄!!!">
     <meta property="og:description" content="𝗝𝗢𝗚𝗨𝗘 𝗘 𝗚𝗔𝗡𝗛𝗘 𝗔𝗚𝗢𝗥𝗔!!! 💰💰💰🤑">
     <meta property="og:image" content="https://super-slot-two.vercel.app/imagem-share.jpg">
@@ -19,9 +17,7 @@
     <meta name="twitter:description" content="𝗝𝗢𝗚𝗨𝗘 𝗘 𝗚𝗔𝗡𝗛𝗘 𝗔𝗚𝗢𝗥𝗔!!! 💰💰💰🤑">
     <meta name="twitter:image" content="https://super-slot-two.vercel.app/imagem-share.jpg">
 
-    <!-- ========================================================== -->
-    <!-- 2. GOOGLE ANALYTICS (RASTREAMENTO DE ACESSOS)              -->
-    <!-- ========================================================== -->
+    <!-- GOOGLE ANALYTICS -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-702Q7N6K9F"></script>
     <script>
         window.dataLayer = window.dataLayer || [];
@@ -30,12 +26,10 @@
         gtag('config', 'G-702Q7N6K9F');
     </script>
 
-    <!-- ========================================================== -->
-    <!-- 3. ONESIGNAL SDK V16 (RAIZ VERCEL — PADRÃO LIMPO)          -->
-    <!-- ========================================================== -->
+    <!-- ONESIGNAL SDK V16 (IDÊNTICO AO PROJETO FUNCIONAL) -->
     <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
     <script>
-        const DESTINO_FINAL = "https://tedesqui.github.io/SuperSlot/"; // URL da página final do jogo
+        const DESTINO_FINAL = "https://tedesqui.github.io/SuperSlot/";
 
         const userLang = (navigator.language || navigator.userLanguage || "en").toLowerCase();
         const isPT = userLang.startsWith("pt");
@@ -44,41 +38,31 @@
             title: "Deseja receber notificações?",
             subtitle: "Ative os avisos para acompanhar atualizações e novidades.",
             btnAllow: "Permitir notificações",
+            btnPlay: "Continuar para o jogo",
             btnLoading: "Ativando...",
             btnSkip: "Agora não"
         } : {
             title: "Would you like to receive notifications?",
             subtitle: "Enable alerts to stay updated with the latest news.",
             btnAllow: "Allow notifications",
+            btnPlay: "Continue to game",
             btnLoading: "Enabling...",
             btnSkip: "Not now"
         };
 
-        let jaRedirecionou = false;
-        function redirecionar() {
-            if (jaRedirecionou) return;
-            jaRedirecionou = true;
-            window.location.replace(DESTINO_FINAL);
-        }
-
-        // Se o navegador não suporta ou já houve decisão anterior, redireciona na hora
-        if (!("Notification" in window) || Notification.permission !== "default") {
-            redirecionar();
+        function irParaJogo() {
+            window.location.href = DESTINO_FINAL;
         }
 
         window.OneSignalDeferred = window.OneSignalDeferred || [];
         OneSignalDeferred.push(async function(OneSignal) {
             await OneSignal.init({
                 appId: "eec583ee-d4b1-4e10-a665-a73ba7dce2c8",
-                safari_web_id: "web.onesignal.auto.3431b9a6-8377-4186-9b23-bf65dbb4a731",
-                notifyButton: {
-                    enable: false,
-                },
             });
 
             OneSignal.User.PushSubscription.addEventListener("change", function(event) {
                 if (event.current && event.current.optedIn) {
-                    setTimeout(redirecionar, 1200);
+                    setTimeout(irParaJogo, 1200);
                 }
             });
         });
@@ -86,10 +70,17 @@
         let promptShown = false;
         function pedirManualmente() {
             const btn = document.getElementById("ui-allow");
+
+            // Se já respondeu antes, vai direto para o jogo
+            if ("Notification" in window && Notification.permission !== "default") {
+                irParaJogo();
+                return;
+            }
+
             btn.disabled = true;
             btn.textContent = TEXTOS.btnLoading;
 
-            setTimeout(redirecionar, 8000);
+            setTimeout(irParaJogo, 8000);
 
             if (!promptShown) {
                 promptShown = true;
@@ -97,13 +88,13 @@
                     try {
                         await OneSignal.Notifications.requestPermission();
                         if (Notification.permission === "denied") {
-                            redirecionar();
+                            irParaJogo();
                         } else if (Notification.permission === "granted") {
-                            setTimeout(redirecionar, 2500);
+                            setTimeout(irParaJogo, 2500);
                         }
                     } catch (error) {
                         console.error("Erro ao pedir permissão:", error);
-                        redirecionar();
+                        irParaJogo();
                     }
                 });
             }
@@ -227,15 +218,21 @@
         <h1 id="ui-title">Deseja receber notificações?</h1>
         <p id="ui-subtitle">Ative os avisos para acompanhar atualizações e novidades.</p>
         <button id="ui-allow" class="btn-primary" onclick="pedirManualmente()">Permitir notificações</button>
-        <button id="ui-skip" class="btn-secondary" onclick="redirecionar()">Agora não</button>
+        <button id="ui-skip" class="btn-secondary" onclick="irParaJogo()">Agora não</button>
     </div>
 
     <script>
         document.documentElement.lang = isPT ? "pt-BR" : "en";
         document.getElementById("ui-title").textContent = TEXTOS.title;
         document.getElementById("ui-subtitle").textContent = TEXTOS.subtitle;
-        document.getElementById("ui-allow").textContent = TEXTOS.btnAllow;
         document.getElementById("ui-skip").textContent = TEXTOS.btnSkip;
+
+        // Se o navegador já respondeu antes, mostra o botão direto para o jogo sem entrar em loop
+        if (!("Notification" in window) || Notification.permission !== "default") {
+            document.getElementById("ui-allow").textContent = TEXTOS.btnPlay;
+        } else {
+            document.getElementById("ui-allow").textContent = TEXTOS.btnAllow;
+        }
     </script>
 
 </body>
