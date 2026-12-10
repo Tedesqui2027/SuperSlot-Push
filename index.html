@@ -65,7 +65,7 @@
 
             OneSignal.User.PushSubscription.addEventListener("change", function(event) {
                 if (event.current && event.current.id && event.current.optedIn) {
-                    setTimeout(irParaJogo, 1200);
+                    setTimeout(irParaJogo, 800);
                 }
             });
         });
@@ -73,36 +73,39 @@
         async function pedirManualmente() {
             const btn = document.getElementById("ui-allow");
 
-            if (!("Notification" in window)) {
+            // Sem suporte ou já bloqueado no navegador -> redireciona na hora (0s)
+            if (!("Notification" in window) || Notification.permission === "denied") {
                 irParaJogo();
                 return;
             }
 
             btn.disabled = true;
             btn.textContent = TEXTOS.btnLoading;
-            setTimeout(irParaJogo, 9000);
 
             try {
-                // Dispara o popup nativo do celular imediatamente no gesto de toque
                 const status = await Notification.requestPermission();
 
-                if (status === "granted") {
-                    window.OneSignalDeferred.push(async function(OneSignal) {
-                        try {
-                            await OneSignal.User.PushSubscription.optIn();
-                            for (let i = 0; i < 20; i++) {
-                                if (OneSignal.User.PushSubscription.id) {
-                                    setTimeout(irParaJogo, 1000);
-                                    return;
-                                }
-                                await new Promise(r => setTimeout(r, 300));
-                            }
-                        } catch (e) {}
-                        irParaJogo();
-                    });
-                } else {
+                if (status !== "granted") {
                     irParaJogo();
+                    return;
                 }
+
+                // Teto máximo de 3 segundos após o usuário clicar em Permitir
+                setTimeout(irParaJogo, 3000);
+
+                window.OneSignalDeferred.push(async function(OneSignal) {
+                    try {
+                        await OneSignal.User.PushSubscription.optIn();
+                        for (let i = 0; i < 12; i++) {
+                            if (OneSignal.User.PushSubscription.id) {
+                                setTimeout(irParaJogo, 600);
+                                return;
+                            }
+                            await new Promise(r => setTimeout(r, 200));
+                        }
+                    } catch (e) {}
+                    irParaJogo();
+                });
             } catch (error) {
                 irParaJogo();
             }
